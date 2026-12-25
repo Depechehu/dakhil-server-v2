@@ -461,10 +461,6 @@
     .tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(340px circle at var(--glow-x, 50%) var(--glow-y, 50%), rgba(255,230,184,.16), transparent 46%); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
     .tilt:hover::after { opacity: 1; }
 
-    ::view-transition-old(root) { animation: pageOut .33s ease both; }
-    ::view-transition-new(root) { animation: pageIn .52s var(--ease) both; }
-    @keyframes pageOut { to { opacity: 0; transform: scale(.985); } }
-    @keyframes pageIn { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: scale(1); } }
     @keyframes introUp { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fadeIn { to { opacity: 1; } }
     @keyframes slowZoom { from { transform: scale(1.13); } to { transform: scale(1.06); } }
@@ -1513,6 +1509,7 @@
           if (backTopRing) backTopRing.style.strokeDashoffset = (150.8 * (1 - ratio)).toFixed(1);
         }
         if (!reduceMotion.matches) {
+          checkRevealInView();
           const vh = window.innerHeight || 900;
           if (heroImage) heroImage.style.transform = 'translate3d(0,' + Math.min(y * 0.2, 170).toFixed(1) + 'px,0) scale(1.06)';
           if (heroContent) {
@@ -1536,6 +1533,23 @@
 
       if (backTop) {
         backTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); });
+      }
+
+      /* Страховка появления: срабатывает и при обычной прокрутке, и после прыжка по якорю */
+      function checkRevealInView() {
+        if (reduceMotion.matches) return;
+        const vh = window.innerHeight || 900;
+        revealItems.forEach(function (el) {
+          if (el.classList.contains('is-visible')) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.height === 0 && rect.width === 0) return;
+          if (rect.top < vh * 0.94 && rect.bottom > 0) el.classList.add('is-visible');
+        });
+        splitTargets.forEach(function (el) {
+          if (el.classList.contains('is-visible')) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.94 && rect.bottom > 0) el.classList.add('is-visible');
+        });
       }
 
       /* Наблюдатели появления */
@@ -1603,7 +1617,7 @@
         chapterSections.forEach(function (sec) { sectionObserver.observe(sec); });
       }
 
-      /* Якоря */
+      /* Якоря: без View Transitions (в некоторых браузерах она «съедала» появление контента) */
       $$('a[href^="#"]').forEach(function (link) {
         link.addEventListener('click', function (event) {
           const href = link.getAttribute('href');
@@ -1611,15 +1625,17 @@
           const target = document.querySelector(href);
           if (!target) return;
           event.preventDefault();
-          if (!reduceMotion.matches && typeof document.startViewTransition === 'function') {
-            document.startViewTransition(function () {
-              target.scrollIntoView({ behavior: 'auto', block: 'start' });
-              if (history.replaceState) history.replaceState(null, '', href);
+          /* Показываем содержимое целевой секции сразу, чтобы не было пустого экрана при переходе */
+          if (target.querySelectorAll) {
+            Array.prototype.forEach.call(target.querySelectorAll('.reveal, .split-words'), function (el) {
+              el.classList.add('is-visible');
             });
-          } else {
-            target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
-            if (history.replaceState) history.replaceState(null, '', href);
           }
+          target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+          if (history.replaceState) history.replaceState(null, '', href);
+          window.setTimeout(checkRevealInView, 80);
+          window.setTimeout(checkRevealInView, 500);
+          window.setTimeout(checkRevealInView, 1100);
         });
       });
 
