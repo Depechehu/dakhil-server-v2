@@ -42,7 +42,6 @@
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 96px;
-      scroll-snap-type: y proximity;
     }
     body {
       margin: 0;
@@ -294,7 +293,7 @@
       transition: opacity 420ms ease;
       will-change: transform;
     }
-    .hero-content { position: relative; max-width: 900px; }
+    .hero-content { position: relative; max-width: 900px; will-change: transform, opacity; }
     .eyebrow {
       display: inline-flex;
       align-items: center;
@@ -745,8 +744,103 @@
     .back-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
     .back-top:hover { transform: translateY(-3px); }
 
-    .js .reveal { opacity: 0; transform: translateY(34px); filter: blur(5px); transition: opacity 800ms var(--ease), transform 800ms var(--ease), filter 800ms var(--ease); transition-delay: var(--delay, 0ms); }
-    .js .reveal.is-visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .chapter-nav {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      z-index: 82;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 13px;
+      transform: translateY(-50%);
+    }
+    .chapter-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      color: var(--faint);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+    }
+    .chapter-label {
+      max-width: 0;
+      overflow: hidden;
+      opacity: 0;
+      white-space: nowrap;
+      transform: translateX(8px);
+      transition: max-width 320ms var(--ease), opacity 240ms ease, transform 320ms var(--ease), color 200ms ease;
+    }
+    .chapter-dot {
+      display: block;
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border: 1px solid rgba(196, 191, 212, 0.55);
+      border-radius: 50%;
+      background: rgba(4, 7, 20, 0.72);
+      transition: transform 260ms var(--ease), background 220ms ease, border-color 220ms ease, box-shadow 260ms ease;
+    }
+    .chapter-link:hover .chapter-label,
+    .chapter-link:focus-visible .chapter-label,
+    .chapter-link.is-active .chapter-label {
+      max-width: 150px;
+      opacity: 1;
+      transform: translateX(0);
+      color: var(--gold-soft);
+    }
+    .chapter-link:hover .chapter-dot,
+    .chapter-link:focus-visible .chapter-dot { border-color: var(--gold); }
+    .chapter-link.is-active .chapter-dot {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.25);
+      box-shadow: 0 0 0 5px rgba(233, 185, 106, 0.13), 0 0 22px rgba(233, 185, 106, 0.45);
+    }
+    .chapter-link.is-active .chapter-label { font-size: 0.72rem; }
+
+    .chapter-section > .wrap { position: relative; z-index: 1; }
+    .chapter-section::before {
+      content: attr(data-chapter-number);
+      position: absolute;
+      left: max(18px, calc((100vw - var(--wrap)) / 2 - 86px));
+      top: 34px;
+      z-index: 0;
+      color: rgba(233, 185, 106, 0.06);
+      font-family: var(--display);
+      font-size: clamp(5rem, 9vw, 10rem);
+      font-weight: 700;
+      line-height: 0.8;
+      letter-spacing: -0.06em;
+      pointer-events: none;
+      user-select: none;
+    }
+    .scroll-scene {
+      transform-origin: 50% 0%;
+      transform: perspective(1700px) rotateX(var(--scene-rot, 0deg)) translate3d(0, var(--scene-y, 0px), 0) scale(var(--scene-scale, 1));
+      opacity: var(--scene-opacity, 1);
+      will-change: transform, opacity;
+    }
+
+    .vibe-grid, .roles-rail, .steps, .faq-list, .team-roles, .channel-panels, .about-grid, .team-grid, .faq-layout { perspective: 1500px; }
+    .js .reveal {
+      opacity: 0;
+      transform: translate3d(0, var(--reveal-y, 46px), 0) rotateX(var(--reveal-rot, 0deg)) scale(var(--reveal-scale, 1));
+      filter: blur(7px);
+      transform-origin: 50% 100%;
+      transition: opacity 900ms var(--ease), transform 1050ms var(--ease), filter 900ms var(--ease);
+      transition-delay: var(--delay, 0ms);
+      will-change: opacity, transform, filter;
+    }
+    .js .reveal.is-visible { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0deg) scale(1); filter: blur(0); }
+    .js .vibe-card.reveal { --reveal-y: 58px; --reveal-rot: 9deg; --reveal-scale: 0.95; }
+    .js .role-card.reveal { --reveal-y: 68px; --reveal-rot: 13deg; --reveal-scale: 0.94; }
+    .js .step-card.reveal { --reveal-y: 54px; --reveal-rot: 10deg; --reveal-scale: 0.95; }
+    .js .quote-card.reveal { --reveal-y: 42px; --reveal-rot: -7deg; --reveal-scale: 0.97; }
+    .js .channel-panels.reveal, .js .faq-list.reveal, .js .team-roles.reveal { --reveal-y: 46px; --reveal-rot: 8deg; --reveal-scale: 0.97; }
 
     ::view-transition-old(root) { animation: pageOut 330ms ease both; }
     ::view-transition-new(root) { animation: pageIn 520ms var(--ease) both; }
@@ -762,6 +856,9 @@
     @keyframes tickerMove { to { transform: translateX(-50%); } }
     @keyframes panelIn { from { opacity: 0; transform: translateY(18px) scale(0.99); filter: blur(4px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 
+    @media (max-width: 1280px) {
+      .chapter-nav, .chapter-section::before { display: none; }
+    }
     @media (max-width: 1080px) {
       .about-grid, .team-grid, .faq-layout { grid-template-columns: 1fr; gap: 38px; }
       .faq-intro { position: static; }
@@ -814,12 +911,23 @@
       .hero .intro { opacity: 1; animation: none; }
       .hero .scroll-cue { opacity: 1; animation: none; }
       .hero-glow { display: none; }
+      .scroll-scene { transform: none !important; opacity: 1 !important; }
     }
   </style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <nav class="chapter-nav" id="chapterNav" aria-label="Разделы страницы">
+    <a class="chapter-link" href="#about"><span class="chapter-label">О сервере</span><span class="chapter-dot" aria-hidden="true"></span></a>
+    <a class="chapter-link" href="#vibe"><span class="chapter-label">Атмосфера</span><span class="chapter-dot" aria-hidden="true"></span></a>
+    <a class="chapter-link" href="#roles"><span class="chapter-label">Роли</span><span class="chapter-dot" aria-hidden="true"></span></a>
+    <a class="chapter-link" href="#channels"><span class="chapter-label">Каналы</span><span class="chapter-dot" aria-hidden="true"></span></a>
+    <a class="chapter-link" href="#start"><span class="chapter-label">Старт</span><span class="chapter-dot" aria-hidden="true"></span></a>
+    <a class="chapter-link" href="#faq"><span class="chapter-label">FAQ</span><span class="chapter-dot" aria-hidden="true"></span></a>
+    <a class="chapter-link" href="#team"><span class="chapter-label">Команда</span><span class="chapter-dot" aria-hidden="true"></span></a>
+  </nav>
 
   <header class="site-header" id="siteHeader">
     <div class="wrap nav">
@@ -1183,6 +1291,51 @@
       const heroGlow = document.getElementById('heroGlow');
       const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
       const revealItems = Array.from(document.querySelectorAll('.reveal'));
+      const heroContent = document.querySelector('.hero-content');
+      const chapterLinks = Array.from(document.querySelectorAll('.chapter-link'));
+      const chapterSections = ['about', 'vibe', 'roles', 'channels', 'start', 'faq', 'team']
+        .map(function (id) { return document.getElementById(id); })
+        .filter(Boolean);
+      const sceneItems = Array.from(document.querySelectorAll('main > section.section:not(#faq) > .wrap, .cta-wrap > .wrap'));
+
+      chapterSections.forEach(function (section, index) {
+        section.classList.add('chapter-section');
+        section.dataset.chapterNumber = String(index + 1).padStart(2, '0');
+      });
+      if (!reduceMotion.matches) {
+        sceneItems.forEach(function (item) { item.classList.add('scroll-scene'); });
+      }
+
+      function updateScenes() {
+        if (!sceneItems.length || reduceMotion.matches) return;
+        const vh = window.innerHeight;
+        sceneItems.forEach(function (item) {
+          const rect = item.getBoundingClientRect();
+          let rot = 0;
+          let y = 0;
+          let scale = 1;
+          let opacity = 1;
+          if (rect.top > 0 && rect.top < vh) {
+            const p = Math.max(0, Math.min(1, (vh - rect.top) / vh));
+            const e = 1 - Math.pow(1 - p, 2.2);
+            rot = (1 - e) * 8.5;
+            y = (1 - e) * 72;
+            scale = 0.95 + 0.05 * e;
+            opacity = 0.55 + 0.45 * e;
+          } else if (rect.bottom < vh && rect.bottom > 0) {
+            const p = Math.max(0, Math.min(1, (vh - rect.bottom) / vh));
+            const e = p * p;
+            rot = -e * 5.5;
+            y = -e * 38;
+            scale = 1 - e * 0.028;
+            opacity = 1 - e * 0.3;
+          }
+          item.style.setProperty('--scene-rot', rot.toFixed(2) + 'deg');
+          item.style.setProperty('--scene-y', y.toFixed(1) + 'px');
+          item.style.setProperty('--scene-scale', scale.toFixed(4));
+          item.style.setProperty('--scene-opacity', opacity.toFixed(3));
+        });
+      }
 
       function onScroll() {
         const doc = document.documentElement;
@@ -1191,11 +1344,29 @@
         if (progress) progress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
         if (header) header.classList.toggle('scrolled', window.scrollY > 20);
         if (backTop) backTop.classList.toggle('visible', window.scrollY > 680);
-        if (heroImage && !reduceMotion.matches) {
-          heroImage.style.transform = 'translate3d(0, ' + Math.min(window.scrollY * 0.16, 150).toFixed(1) + 'px, 0) scale(1.06)';
+        if (!reduceMotion.matches) {
+          const y = window.scrollY;
+          const vh = window.innerHeight || 900;
+          if (heroImage) heroImage.style.transform = 'translate3d(0, ' + Math.min(y * 0.22, 190).toFixed(1) + 'px, 0) scale(1.06)';
+          if (heroContent) {
+            heroContent.style.transform = 'translate3d(0, ' + (y * 0.16).toFixed(1) + 'px, 0)';
+            heroContent.style.opacity = Math.max(0.14, 1 - Math.min(1, y / vh) * 0.86).toFixed(3);
+          }
         }
+        updateScenes();
       }
-      window.addEventListener('scroll', onScroll, { passive: true });
+
+      let scrollTicking = false;
+      function onScrollFrame() {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        window.requestAnimationFrame(function () {
+          onScroll();
+          scrollTicking = false;
+        });
+      }
+      window.addEventListener('scroll', onScrollFrame, { passive: true });
+      window.addEventListener('resize', onScrollFrame, { passive: true });
       onScroll();
 
       if (backTop) {
@@ -1212,7 +1383,7 @@
               revealObserver.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
+        }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
         revealItems.forEach(function (item) { revealObserver.observe(item); });
       } else {
         revealItems.forEach(function (item) { item.classList.add('is-visible'); });
@@ -1257,15 +1428,30 @@
         const sectionObserver = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
             if (entry.isIntersecting && entry.target.id) {
+              const activeHref = '#' + entry.target.id;
               navLinks.forEach(function (link) {
-                link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+                const active = link.getAttribute('href') === activeHref;
+                link.classList.toggle('active', active);
+                if (active) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+              });
+              chapterLinks.forEach(function (link) {
+                const active = link.getAttribute('href') === activeHref;
+                link.classList.toggle('is-active', active);
+                if (active) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
               });
             }
           });
-        }, { rootMargin: '-32% 0px -56% 0px', threshold: 0 });
-        navLinks.forEach(function (link) {
-          const target = document.querySelector(link.getAttribute('href'));
-          if (target) sectionObserver.observe(target);
+        }, { rootMargin: '-30% 0px -58% 0px', threshold: 0 });
+        const observedSections = new Set();
+        navLinks.concat(chapterLinks).forEach(function (link) {
+          const href = link.getAttribute('href');
+          const target = href ? document.querySelector(href) : null;
+          if (target && !observedSections.has(target.id)) {
+            observedSections.add(target.id);
+            sectionObserver.observe(target);
+          }
         });
       }
 
